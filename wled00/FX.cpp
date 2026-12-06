@@ -14,10 +14,6 @@
 #include "../usermods/lunar_calendar/usermod_lunar_calendar.h"
 #endif
 
-#ifdef USERMOD_SHT
-#include "../usermods/sht/usermod_sht.h"
-#endif
-
 #if defined(WLED_ENABLE_FULL_FONTS)
 #include "src/font/codepages.h"
 #endif
@@ -7025,11 +7021,28 @@ uint16_t mode_2Dscrollingtext(void) {
     else if ((!strncmp_P(text,PSTR("#AMP"),4)) || (!strncmp_P(text,PSTR("#POW"),4))) sprintf_P(text, PSTR("%3.1fA"), float(strip.currentMilliamps)/1000.0f); // WLEDMM
     #ifdef USERMOD_SHT
     else if (!strncmp_P(text,PSTR("#TEMP"),5) || !strncmp_P(text,PSTR("#HUM"),4) || !strncmp_P(text,PSTR("#TH"),3)) {
-      ShtUsermod* sht = (ShtUsermod*)usermods.lookup(USERMOD_ID_SHT);
-      if (sht != nullptr && !isnan(sht->getTemperatureC())) {
-        if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1f"), sht->getTemperatureC());
-        else if (!strncmp_P(text,PSTR("#HUM"),4))  sprintf_P(text, PSTR("%.0f%%"), sht->getHumidity());
-        else                                       sprintf_P(text, PSTR("%.1f %.0f%%"), sht->getTemperatureC(), sht->getHumidity());
+      Usermod* sht = usermods.lookup(USERMOD_ID_SHT);
+      if (sht != nullptr) {
+        StaticJsonDocument<256> doc;
+        JsonObject root = doc.to<JsonObject>();
+        sht->addToJsonInfo(root);
+        JsonObject u = root["u"];
+        float t = NAN, h = NAN;
+        for (JsonPair kv : u) {
+          JsonArray arr = kv.value().as<JsonArray>();
+          if (arr.size() >= 2) {
+            const char* unit = arr[1].as<const char*>();
+            if (unit && (strstr(unit, "C") || strstr(unit, "F"))) t = arr[0].as<float>();
+            else if (unit && strstr(unit, "%")) h = arr[0].as<float>();
+          }
+        }
+        if (!isnan(t)) {
+          if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1f"), t);
+          else if (!strncmp_P(text,PSTR("#HUM"),4))  sprintf_P(text, PSTR("%.0f%%"), h);
+          else                                       sprintf_P(text, PSTR("%.1f %.0f%%"), t, h);
+        } else {
+          strcpy_P(text, PSTR("--.-"));
+        }
       } else {
         strcpy_P(text, PSTR("--.-"));
       }
