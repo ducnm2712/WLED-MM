@@ -1,5 +1,6 @@
 #pragma once
 #include "wled.h"
+#define USERMOD_ID_LUNAR_CALENDAR 99
 
 class LunarCalendarUsermod : public Usermod {
   public:
@@ -134,7 +135,6 @@ class LunarCalendarUsermod : public Usermod {
       if (year(now) < 2025) return; // Chờ đồng bộ giờ NTP xong mới cập nhật
 
       convertSolar2Lunar(day(now), month(now), year(now), 7.0);
-      updateSegmentName(targetSegment, lunarStr);
     }
 
     void addToConfig(JsonObject& root) override {
