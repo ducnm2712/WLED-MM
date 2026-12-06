@@ -7004,7 +7004,7 @@ uint16_t mode_2Dscrollingtext(void) {
   }
 
   if (!strlen(text) || !strncmp_P(text,PSTR("#F"),2) || !strncmp_P(text,PSTR("#P"),2) || !strncmp_P(text,PSTR("#A"),2) || !strncmp_P(text,PSTR("#T"),2) || !strncmp_P(text,PSTR("#H"),2) || !strncmp_P(text,PSTR("#DATE"),5) || !strncmp_P(text,PSTR("#DDMM"),5) || !strncmp_P(text,PSTR("#MMDD"),5) || !strncmp_P(text,PSTR("#TIME"),5) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#MM"),3)) { // fallback if empty segment name: display date and time
-    if (!strncmp_P(text,PSTR("#D"),2) || !strncmp_P(text,PSTR("#MM"),3) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#T"),2) || !strncmp_P(text,PSTR("#H"),2)) drawShadow = false; // no seconds - no shadow needed
+    if (!strncmp_P(text,PSTR("#D"),2) || !strncmp_P(text,PSTR("#MM"),3) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#T"),2) || !strncmp_P(text,PSTR("#H"),2) || !strncmp_P(text,PSTR("#AL"),3)) drawShadow = false; // no seconds - no shadow needed
     char sec[5]= {'\0'};
     byte AmPmHour = hour(localTime);
     boolean isitAM = true;
@@ -7032,6 +7032,17 @@ uint16_t mode_2Dscrollingtext(void) {
         else                                       sprintf_P(text, PSTR("%.1f %.0f%%"), sht->getTemperatureC(), sht->getHumidity());
       } else {
         strcpy_P(text, PSTR("--.-"));
+      }
+    }
+    #endif
+    #ifdef USERMOD_LUNAR_CALENDAR
+    else if (!strncmp_P(text,PSTR("#AL"),3)) {
+      LunarCalendarUsermod* lc = (LunarCalendarUsermod*)usermods.lookup(USERMOD_ID_LUNAR_CALENDAR);
+      if (lc != nullptr && lc->lunarStr.length() > 0) {
+        strncpy(text, lc->lunarStr.c_str(), WLED_MAX_SEGNAME_LEN);
+        text[WLED_MAX_SEGNAME_LEN] = '\0';
+      } else {
+        strcpy_P(text, PSTR("AL --/--"));
       }
     }
     #endif
