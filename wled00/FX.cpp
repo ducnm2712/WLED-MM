@@ -10,6 +10,10 @@
 #include "FX.h"
 #include "fcn_declare.h"
 
+#ifdef USERMOD_LUNAR_CALENDAR
+#include "../usermods/lunar_calendar/usermod_lunar_calendar.h"
+#endif
+
 #ifdef USERMOD_SHT
 #include "../usermods/sht/usermod_sht.h"
 #endif
