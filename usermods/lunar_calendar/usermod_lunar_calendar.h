@@ -99,7 +99,7 @@ class LunarCalendarUsermod : public Usermod {
       if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
 
       char buf[32];
-      snprintf(buf, sizeof(buf), "Am lich: %02d/%02d%s", lunarDay, lunarMonth, isLeapMonth ? "N" : "");
+      snprintf(buf, sizeof(buf), "AL %02d/%02d%s", lunarDay, lunarMonth, isLeapMonth ? "N" : "");
       lunarStr = String(buf);
     }
 
