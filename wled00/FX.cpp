@@ -7023,7 +7023,7 @@ uint16_t mode_2Dscrollingtext(void) {
     else if (!strncmp_P(text,PSTR("#TEMP"),5) || !strncmp_P(text,PSTR("#HUM"),4) || !strncmp_P(text,PSTR("#TH"),3)) {
       Usermod* sht = usermods.lookup(USERMOD_ID_SHT);
       if (sht != nullptr) {
-        StaticJsonDocument<512> doc;
+        DynamicJsonDocument doc(512);
         JsonObject root = doc.to<JsonObject>();
         sht->addToJsonInfo(root);
         JsonObject u = root["u"];
@@ -7043,9 +7043,15 @@ uint16_t mode_2Dscrollingtext(void) {
           }
         }
         if (!isnan(t)) {
-          if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1f"), t);
-          else if (!strncmp_P(text,PSTR("#HUM"),4))  isnan(h) ? strcpy_P(text, PSTR("--%")) : sprintf_P(text, PSTR("%.0f%%"), h);
-          else                                       isnan(h) ? sprintf_P(text, PSTR("%.1f --%%"), t) : sprintf_P(text, PSTR("%.1f %.0f%%"), t, h);
+          if (!strncmp_P(text,PSTR("#TEMP"),5)) {
+            sprintf_P(text, PSTR("%.1f"), t);
+          } else if (!strncmp_P(text,PSTR("#HUM"),4)) {
+            if (isnan(h)) strcpy_P(text, PSTR("--%"));
+            else sprintf_P(text, PSTR("%.0f%%"), h);
+          } else {
+            if (isnan(h)) sprintf_P(text, PSTR("%.1f --%%"), t);
+            else sprintf_P(text, PSTR("%.1f %.0f%%"), t, h);
+          }
         } else {
           strcpy_P(text, PSTR("--.-"));
         }
