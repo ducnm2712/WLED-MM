@@ -7029,17 +7029,15 @@ uint16_t mode_2Dscrollingtext(void) {
         JsonObject u = root["u"];
         float t = NAN, h = NAN;
         for (JsonPair kv : u) {
+          const char* key = kv.key().c_str();
           JsonArray arr = kv.value().as<JsonArray>();
-          if (arr.size() >= 2) {
-            const char* unit = arr[1].as<const char*>();
-            if (unit != nullptr) {
-              if (strstr(unit, "C") || strstr(unit, "F")) t = arr[0].as<float>();
-              else if (strstr(unit, "%")) h = arr[0].as<float>();
+          if (arr.size() >= 1) {
+            const char* unit = (arr.size() >= 2) ? arr[1].as<const char*>() : "";
+            if (strstr(key, "Temp") || strstr(key, "temp") || (unit && (strstr(unit, "C") || strstr(unit, "F")))) {
+              t = arr[0].as<float>();
+            } else if (strstr(key, "Hum") || strstr(key, "hum") || (unit && (strstr(unit, "RH") || strstr(unit, "%")))) {
+              h = arr[0].as<float>();
             }
-          } else if (arr.size() == 1) {
-            const char* key = kv.key().c_str();
-            if (strstr(key, "Hum") || strstr(key, "hum")) h = arr[0].as<float>();
-            else if (strstr(key, "Temp") || strstr(key, "temp")) t = arr[0].as<float>();
           }
         }
         if (!isnan(t)) {
