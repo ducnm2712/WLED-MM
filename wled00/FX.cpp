@@ -10,6 +10,10 @@
 #include "FX.h"
 #include "fcn_declare.h"
 
+#ifdef USERMOD_SHT
+#include "../usermods/sht/usermod_sht.h"
+#endif
+
 #if defined(WLED_ENABLE_FULL_FONTS)
 #include "src/font/codepages.h"
 #endif
