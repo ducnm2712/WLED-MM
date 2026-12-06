@@ -223,6 +223,10 @@ void registerUsermods()
   usermods.add(new UsermodBattery("Battery", false));  // WLEDMM
 #endif
 
+#ifdef USERMOD_LUNAR_CALENDAR
+    usermods.add(new LunarCalendarUsermod());
+#endif
+  
 #ifdef USERMOD_DALLASTEMPERATURE
   usermods.add(new UsermodTemperature("Temperature", true));
 #endif
