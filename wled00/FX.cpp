@@ -7023,7 +7023,7 @@ uint16_t mode_2Dscrollingtext(void) {
     else if (!strncmp_P(text,PSTR("#TEMP"),5) || !strncmp_P(text,PSTR("#HUM"),4) || !strncmp_P(text,PSTR("#TH"),3)) {
       Usermod* sht = usermods.lookup(USERMOD_ID_SHT);
       if (sht != nullptr) {
-        StaticJsonDocument<256> doc;
+        StaticJsonDocument<512> doc;
         JsonObject root = doc.to<JsonObject>();
         sht->addToJsonInfo(root);
         JsonObject u = root["u"];
@@ -7032,14 +7032,20 @@ uint16_t mode_2Dscrollingtext(void) {
           JsonArray arr = kv.value().as<JsonArray>();
           if (arr.size() >= 2) {
             const char* unit = arr[1].as<const char*>();
-            if (unit && (strstr(unit, "C") || strstr(unit, "F"))) t = arr[0].as<float>();
-            else if (unit && strstr(unit, "%")) h = arr[0].as<float>();
+            if (unit != nullptr) {
+              if (strstr(unit, "C") || strstr(unit, "F")) t = arr[0].as<float>();
+              else if (strstr(unit, "%")) h = arr[0].as<float>();
+            }
+          } else if (arr.size() == 1) {
+            const char* key = kv.key().c_str();
+            if (strstr(key, "Hum") || strstr(key, "hum")) h = arr[0].as<float>();
+            else if (strstr(key, "Temp") || strstr(key, "temp")) t = arr[0].as<float>();
           }
         }
         if (!isnan(t)) {
           if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1f"), t);
-          else if (!strncmp_P(text,PSTR("#HUM"),4))  sprintf_P(text, PSTR("%.0f%%"), h);
-          else                                       sprintf_P(text, PSTR("%.1f %.0f%%"), t, h);
+          else if (!strncmp_P(text,PSTR("#HUM"),4))  isnan(h) ? strcpy_P(text, PSTR("--%")) : sprintf_P(text, PSTR("%.0f%%"), h);
+          else                                       isnan(h) ? sprintf_P(text, PSTR("%.1f --%%"), t) : sprintf_P(text, PSTR("%.1f %.0f%%"), t, h);
         } else {
           strcpy_P(text, PSTR("--.-"));
         }
@@ -7051,11 +7057,18 @@ uint16_t mode_2Dscrollingtext(void) {
     #ifdef USERMOD_LUNAR_CALENDAR
     else if (!strncmp_P(text,PSTR("#AL"),3)) {
       LunarCalendarUsermod* lc = (LunarCalendarUsermod*)usermods.lookup(USERMOD_ID_LUNAR_CALENDAR);
-      if (lc != nullptr && lc->lunarStr.length() > 0) {
-        strncpy(text, lc->lunarStr.c_str(), WLED_MAX_SEGNAME_LEN);
-        text[WLED_MAX_SEGNAME_LEN] = '\0';
+      if (lc != nullptr) {
+        if (lc->lunarStr.length() == 0 && year(localTime) >= 2025) {
+          lc->convertSolar2Lunar(day(localTime), month(localTime), year(localTime), 7.0);
+        }
+        if (lc->lunarStr.length() > 0) {
+          strncpy(text, lc->lunarStr.c_str(), WLED_MAX_SEGNAME_LEN);
+          text[WLED_MAX_SEGNAME_LEN] = '\0';
+        } else {
+          strcpy_P(text, PSTR("AL --/--"));
+        }
       } else {
-        strcpy_P(text, PSTR("AL --/--"));
+        strcpy_P(text, PSTR("AL ERR"));
       }
     }
     #endif
