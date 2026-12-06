@@ -158,5 +158,5 @@ class LunarCalendarUsermod : public Usermod {
       infoArr.add(lunarStr);
     }
 
-    uint16_t getId() override { return USERMOD_ID_UNSPECIFIED; }
+    uint16_t getId() override { return USERMOD_ID_LUNAR_CALENDAR; }
 };
