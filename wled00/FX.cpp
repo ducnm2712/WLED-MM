@@ -6999,8 +6999,8 @@ uint16_t mode_2Dscrollingtext(void) {
     else sprintf_P(text, PSTR("   "));
   }
 
-  if (!strlen(text) || !strncmp_P(text,PSTR("#F"),2) || !strncmp_P(text,PSTR("#P"),2) || !strncmp_P(text,PSTR("#A"),2) || !strncmp_P(text,PSTR("#DATE"),5) || !strncmp_P(text,PSTR("#DDMM"),5) || !strncmp_P(text,PSTR("#MMDD"),5) || !strncmp_P(text,PSTR("#TIME"),5) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#MM"),3)) { // fallback if empty segment name: display date and time
-    if (!strncmp_P(text,PSTR("#D"),2) || !strncmp_P(text,PSTR("#MM"),3) || !strncmp_P(text,PSTR("#HH"),3)) drawShadow = false; // no seconds - no shadow needed
+  if (!strlen(text) || !strncmp_P(text,PSTR("#F"),2) || !strncmp_P(text,PSTR("#P"),2) || !strncmp_P(text,PSTR("#A"),2) || !strncmp_P(text,PSTR("#T"),2) || !strncmp_P(text,PSTR("#H"),2) || !strncmp_P(text,PSTR("#DATE"),5) || !strncmp_P(text,PSTR("#DDMM"),5) || !strncmp_P(text,PSTR("#MMDD"),5) || !strncmp_P(text,PSTR("#TIME"),5) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#MM"),3)) { // fallback if empty segment name: display date and time
+    if (!strncmp_P(text,PSTR("#D"),2) || !strncmp_P(text,PSTR("#MM"),3) || !strncmp_P(text,PSTR("#HH"),3) || !strncmp_P(text,PSTR("#T"),2) || !strncmp_P(text,PSTR("#H"),2)) drawShadow = false; // no seconds - no shadow needed
     char sec[5]= {'\0'};
     byte AmPmHour = hour(localTime);
     boolean isitAM = true;
@@ -7019,6 +7019,18 @@ uint16_t mode_2Dscrollingtext(void) {
     else if (!strncmp_P(text,PSTR("#MM"),3))   sprintf_P(text, zero?PSTR("%02d")          :PSTR("%d"),        minute(localTime));
     else if (!strncmp_P(text,PSTR("#FPS"),4)) sprintf_P(text, PSTR("%3d"), (int) strip.getFps());                     // WLEDMM
     else if ((!strncmp_P(text,PSTR("#AMP"),4)) || (!strncmp_P(text,PSTR("#POW"),4))) sprintf_P(text, PSTR("%3.1fA"), float(strip.currentMilliamps)/1000.0f); // WLEDMM
+    #ifdef USERMOD_SHT
+    else if (!strncmp_P(text,PSTR("#TEMP"),5) || !strncmp_P(text,PSTR("#HUM"),4) || !strncmp_P(text,PSTR("#TH"),3)) {
+      ShtUsermod* sht = (ShtUsermod*)usermods.lookup(USERMOD_ID_SHT);
+      if (sht != nullptr && !isnan(sht->getTemperatureC())) {
+        if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1fC"), sht->getTemperatureC());
+        else if (!strncmp_P(text,PSTR("#HUM"),4))  sprintf_P(text, PSTR("%.0f%%"), sht->getHumidity());
+        else                                       sprintf_P(text, PSTR("%.1fC %.0f%%"), sht->getTemperatureC(), sht->getHumidity());
+      } else {
+        strcpy_P(text, PSTR("--.-C"));
+      }
+    }
+    #endif
     else sprintf_P(text, PSTR("%s %d, %d %d:%02d%s"), monthShortStr(month(localTime)), day(localTime), year(localTime), AmPmHour, minute(localTime), sec);
   } else drawShadow = false;  // static text does not require shadow
   const int numberOfChars = strlen(text); // bytes count after macros expansions
