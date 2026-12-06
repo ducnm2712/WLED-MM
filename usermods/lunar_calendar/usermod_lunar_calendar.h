@@ -2,7 +2,7 @@
 #include "wled.h"
 
 class LunarCalendarUsermod : public Usermod {
-  private:
+  public:
     unsigned long lastUpdate = 0;
     int lunarDay = 1, lunarMonth = 1, lunarYear = 2026;
     bool isLeapMonth = false;
