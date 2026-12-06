@@ -7023,11 +7023,11 @@ uint16_t mode_2Dscrollingtext(void) {
     else if (!strncmp_P(text,PSTR("#TEMP"),5) || !strncmp_P(text,PSTR("#HUM"),4) || !strncmp_P(text,PSTR("#TH"),3)) {
       ShtUsermod* sht = (ShtUsermod*)usermods.lookup(USERMOD_ID_SHT);
       if (sht != nullptr && !isnan(sht->getTemperatureC())) {
-        if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1fC"), sht->getTemperatureC());
+        if      (!strncmp_P(text,PSTR("#TEMP"),5)) sprintf_P(text, PSTR("%.1f"), sht->getTemperatureC());
         else if (!strncmp_P(text,PSTR("#HUM"),4))  sprintf_P(text, PSTR("%.0f%%"), sht->getHumidity());
-        else                                       sprintf_P(text, PSTR("%.1fC %.0f%%"), sht->getTemperatureC(), sht->getHumidity());
+        else                                       sprintf_P(text, PSTR("%.1f %.0f%%"), sht->getTemperatureC(), sht->getHumidity());
       } else {
-        strcpy_P(text, PSTR("--.-C"));
+        strcpy_P(text, PSTR("--.-"));
       }
     }
     #endif
